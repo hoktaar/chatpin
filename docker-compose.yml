@@ -1,0 +1,43 @@
+services:
+  chatpin-app:
+    build: .
+    container_name: chatpin-app
+    restart: unless-stopped
+    depends_on:
+      chatpin-db:
+        condition: service_healthy
+    ports:
+      - "5180:5180"
+    env_file:
+      - .env
+    environment:
+      TZ: Europe/Berlin
+      DATABASE_URL: postgresql+psycopg://chatpin:${POSTGRES_PASSWORD}@chatpin-db:5432/chatpin
+    networks:
+      - chatpin-internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:5180/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+  chatpin-db:
+    image: postgres:16-alpine
+    container_name: chatpin-db
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Berlin
+      POSTGRES_DB: chatpin
+      POSTGRES_USER: chatpin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - /mnt/cache/appdata/chatpin/postgres:/var/lib/postgresql/data
+    networks:
+      - chatpin-internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U chatpin -d chatpin"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+networks:
+  chatpin-internal:
+    driver: bridge

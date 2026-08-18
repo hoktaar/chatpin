@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300" role="img" aria-labelledby="title desc">
+  <title id="title">ChatPin Mark</title>
+  <desc id="desc">Chat bubble with pinned note, without wordmark.</desc>
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#A855F7"/><stop offset="1" stop-color="#6D28D9"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+  </defs>
+  <g transform="translate(18 18)">
+    <path d="M26 111C26 63 64 25 112 25h66c48 0 86 38 86 86v27c0 48-38 86-86 86h-63l-67 35 18-49c-24-15-40-42-40-72z" fill="url(#v)" stroke="#17133F" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M63 108c0-22 18-40 40-40h72c22 0 40 18 40 40v32c0 22-18 40-40 40h-55l-42 24 11-31c-16-6-26-21-26-38z" fill="#FFF" stroke="#24175F" stroke-width="10" stroke-linejoin="round"/>
+    <g fill="#20243C"><circle cx="107" cy="124" r="9"/><circle cx="139" cy="124" r="9"/><circle cx="171" cy="124" r="9"/></g>
+    <g transform="rotate(8 191 60)">
+      <rect x="137" y="35" width="105" height="72" rx="14" fill="url(#g)" stroke="#17133F" stroke-width="9"/>
+      <path d="M160 68h58M160 84h42" stroke="#C97800" stroke-width="8" stroke-linecap="round"/>
+      <path d="M195 5h24l-5 45-7 14-7-14z" fill="#7C3AED" stroke="#17133F" stroke-width="7" stroke-linejoin="round"/>
+      <ellipse cx="207" cy="6" rx="25" ry="12" fill="#9333EA" stroke="#17133F" stroke-width="7"/>
+    </g>
+  </g>
+</svg>
