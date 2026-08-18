@@ -13,18 +13,6 @@
 
 **Interaktive Pinnwand für Twitch-Livestreams.** Zuschauer lösen eine ChatPin Custom Reward ein; daraus entstehen moderierbare Notizen, die nach Freigabe auf der Pinnwand und optional im OBS-Overlay erscheinen.
 
----
-
-## Screenshots
-
-| Landing Page | Public Board | Board Detail |
-|--------------|--------------|--------------|
-| ![Landing](docs/screenshots/landing.png) | ![Board](docs/screenshots/board.png) | ![Board Detail](docs/screenshots/board-detail.png) |
-
-> 📸 *Screenshots aus der Live-Demo: Landing Page, öffentliche Pinnwand und Detailansicht einer moderierten Notiz.*
-
----
-
 ## Features
 
 - **Multi-Tenant** — Jeder Twitch-Kanal ist ein separater Mandant
