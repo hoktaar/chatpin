@@ -1,49 +1,204 @@
 # ChatPin
 
-Interaktive Pinnwand für Twitch-Livestreams. Zuschauer lösen eine ChatPin Custom Reward ein; daraus entstehen moderierbare Notizen, die nach Freigabe auf der Pinnwand und optional im OBS-Overlay erscheinen.
+[![CI](https://github.com/hoktaar/chatpin/actions/workflows/ci.yml/badge.svg)](https://github.com/hoktaar/chatpin/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12+-blue.svg)](https://www.python.org/downloads/)
+[![Node 20+](https://img.shields.io/badge/node-20+-green.svg)](https://nodejs.org/)
+[![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://hub.docker.com/)
+[![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
-## Quick Start lokal
+**Interaktive Pinnwand für Twitch-Livestreams.** Zuschauer lösen eine ChatPin Custom Reward ein; daraus entstehen moderierbare Notizen, die nach Freigabe auf der Pinnwand und optional im OBS-Overlay erscheinen.
+
+---
+
+## Features
+
+- **Multi-Tenant** — Jeder Twitch-Kanal ist ein separater Mandant
+- **EventSub Integration** — Echtzeit-Events via Twitch Webhooks (Reward Redemptions, Stream Online/Offline)
+- **Moderation Dashboard** — Annehmen, Ablehnen/Refund, Pinnen, Erledigen, Bearbeiten, Antworten, Carryover-Flag
+- **Public Board** — Öffentliche Pinnwand für Zuschauer
+- **OBS Overlay** — Widerrufbare Token für Browser Source Integration
+- **WebSocket Updates** — Echtzeit-Sync zwischen Dashboard, Board und Overlay
+- **Dev Mock Mode** — Offline-Entwicklung ohne Twitch-Credentials
+- **Docker/Unraid Ready** — Production-Deployment mit einem Befehl
+
+---
+
+## Quick Start (lokal)
 
 ```bash
-cd /opt/data/chatpin
+# 1. Repository klonen
+git clone https://github.com/hoktaar/chatpin.git
+cd chatpin
+
+# 2. Environment konfigurieren
 cp .env.example .env
-# .env Werte anpassen
-# Für lokalen MVP-Test kann DEV_MOCK_TWITCH=true bleiben.
+# .env Werte anpassen (für lokalen Test: DEV_MOCK_TWITCH=true lassen)
+
+# 3. Stack starten
 docker compose up -d --build
+
+# 4. Health Check
 curl -fsS http://127.0.0.1:5180/health
 ```
 
 Dann öffnen:
+- **Dashboard**: http://localhost:5180
+- **Öffentliche Pinnwand**: http://localhost:5180/board/<channel-name>
+- **OBS Overlay**: http://localhost:5180/overlay/<token>
 
-- Dashboard: http://192.168.1.144:5180
-- Öffentliche Pinnwand: http://192.168.1.144:5180/board/hoktaar
+---
 
-## MVP-Status
+## Production Deployment (Unraid)
 
-Implementiert:
+Siehe [`DEPLOYMENT_UNRAID.md`](DEPLOYMENT_UNRAID.md) für detaillierte Anleitung.
 
-- FastAPI Backend
-- React/TypeScript Frontend
-- PostgreSQL via Docker Compose
-- Alembic-Migrationen beim Containerstart
-- ChatPin CI/Branding-Paket integriert: Logos, Favicons, PWA-Manifest, Design-Tokens
-- Mandantenfähiges Datenmodell
-- Dev-Mock Twitch-Verbindung
-- Twitch OAuth Authorization Code Flow mit one-time OAuth-State
-- Custom-Reward-Verwaltung als Twitch-HTTP-Integration mit Mock-Fallback
-- EventSub Subscription-Erstellung für Reward Redemptions und Stream Online/Offline
-- EventSub Signaturprüfung und Webhook-Verifikation
-- Redemption → Note Verarbeitung mit Deduplizierung
-- Moderation: annehmen, ablehnen/refund call, pinnen, erledigen, bearbeiten, Antwort, Carryover-Flag
-- Public Board
-- OBS Overlay mit widerrufbarem Token
-- WebSocket Updates
-- Docker/Unraid-Basis
+Kurzfassung:
+```bash
+# 1. .env.production aus Template erstellen und ausfüllen
+cp .env.production.template .env.production
 
-Noch anzuschließen für Produktion:
+# 2. Deploy Script ausführen
+./deploy-production.sh
+```
 
-- echte Twitch-Credentials in `.env` setzen und `DEV_MOCK_TWITCH=false`
-- Nginx Proxy Manager mit HTTPS/WebSockets auf `chatpin.hoktaar.de` konfigurieren
-- echten Twitch-Test mit einer ChatPin-erstellten Custom Reward durchführen
+Voraussetzungen:
+- Nginx Proxy Manager mit HTTPS/WebSocket-Support auf `chatpin.hoktaar.de`
+- Echte Twitch App Credentials (Client ID, Secret)
+- PostgreSQL (läuft im Docker Stack mit)
 
-Siehe `PROJECT_PLAN.md`, `TWITCH_SETUP.md`, `DEPLOYMENT_UNRAID.md`.
+---
+
+## Architecture
+
+```
+chatpin/
+├── backend/                 # FastAPI + SQLAlchemy + Alembic
+│   ├── app/
+│   │   ├── api/            # REST + WebSocket Routes
+│   │   ├── core/           # Config, Security, Crypto
+│   │   ├── db/             # Models, Session, Migrations
+│   │   ├── services/       # Business Logic (Twitch, Moderation, etc.)
+│   │   └── main.py
+│   ├── alembic/
+│   └── requirements.txt
+├── frontend/                # React 18 + TypeScript + Vite
+│   ├── src/
+│   │   ├── components/     # Reusable UI Components
+│   │   ├── pages/          # Page Components
+│   │   ├── hooks/          # Custom React Hooks
+│   │   ├── services/       # API Client, WebSocket
+│   │   └── types/          # Shared Types
+│   └── package.json
+├── docker-compose.yml       # Local Dev Stack
+├── Dockerfile               # Multi-stage Production Image
+├── deploy-production.sh     # Unraid Deployment
+└── .github/
+    ├── workflows/ci.yml     # CI Pipeline
+    └── dependabot.yml       # Auto Dependency Updates
+```
+
+### Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| **API** | FastAPI, Pydantic, SQLAlchemy 2.0, Alembic |
+| **Auth** | Twitch OAuth 2.0 (Authorization Code Flow), JWT |
+| **Realtime** | WebSocket (native), EventSub Webhooks |
+| **DB** | PostgreSQL 16 (asyncpg) |
+| **Frontend** | React 18, TypeScript, Vite, Tailwind CSS |
+| **Build** | Docker Multi-stage, GitHub Actions CI |
+| **Deploy** | Unraid Docker, Nginx Proxy Manager |
+
+---
+
+## Development
+
+### Prerequisites
+
+- Python 3.12+
+- Node.js 20+
+- Docker & Docker Compose
+
+### Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+ruff check .          # Lint
+ruff format .         # Format
+pytest -v             # Tests
+```
+
+### Frontend
+
+```bash
+cd frontend
+npm ci
+npm run lint          # Lint
+npm run format        # Format (Prettier)
+npm run build         # Production Build
+```
+
+### Full Stack (Docker)
+
+```bash
+docker compose up -d --build
+docker compose logs -f
+```
+
+---
+
+## Configuration
+
+Alle Settings über Environment Variables (`.env`):
+
+| Variable | Beschreibung | Default |
+|----------|--------------|---------|
+| `DEV_MOCK_TWITCH` | Mock Twitch für Offline-Dev | `true` |
+| `TWITCH_CLIENT_ID` | Twitch App Client ID | — |
+| `TWITCH_CLIENT_SECRET` | Twitch App Secret | — |
+| `DATABASE_URL` | PostgreSQL Connection String | `postgresql+asyncpg://...` |
+| `JWT_SECRET` | Secret für Overlay-Tokens | Auto-generiert |
+| `ENCRYPTION_KEY` | Fernet Key für OAuth Token Encryption | Auto-generiert |
+
+Siehe [`.env.example`](.env.example) für vollständige Liste.
+
+---
+
+## Documentation
+
+- [`PROJECT_PLAN.md`](PROJECT_PLAN.md) — MVP Scope & Phasen
+- [`TWITCH_SETUP.md`](TWITCH_SETUP.md) — Twitch App & EventSub Setup
+- [`DEPLOYMENT_UNRAID.md`](DEPLOYMENT_UNRAID.md) — Production Deployment
+- [`API.md`](API.md) — REST API Reference
+- [`ARCHITECTURE.md`](ARCHITECTURE.md) — System Architecture
+- [`SECURITY.md`](SECURITY.md) — Security Model
+- [`PRIVACY.md`](PRIVACY.md) — Privacy Policy
+
+---
+
+## Contributing
+
+Beiträge sind willkommen! Siehe [`CONTRIBUTING.md`](CONTRIBUTING.md) für Guidelines.
+
+Kurzfassung:
+1. Fork & Feature Branch erstellen
+2. Changes + Tests + Linting
+3. Pull Request gegen `main`
+
+Wir folgen [Conventional Commits](https://www.conventionalcommits.org/) und dem [Contributor Covenant](CODE_OF_CONDUCT.md).
+
+---
+
+## License
+
+MIT License — siehe [`LICENSE`](LICENSE).
+
+---
+
+## Links
+
+- **Live Demo**: https://chatpin.hoktaar.de (wenn deployed)
+- **Issues**: https://github.com/hoktaar/chatpin/issues
+- **Discussions**: https://github.com/hoktaar/chatpin/discussions
