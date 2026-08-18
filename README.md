@@ -7,6 +7,10 @@
 [![Docker](https://img.shields.io/badge/docker-ready-blue.svg)](https://hub.docker.com/)
 [![Contributor Covenant](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)](CODE_OF_CONDUCT.md)
 
+<p align="center">
+  <img src="docs/screenshots/chatpin-logo.png" alt="ChatPin Logo" width="320">
+</p>
+
 **Interaktive Pinnwand für Twitch-Livestreams.** Zuschauer lösen eine ChatPin Custom Reward ein; daraus entstehen moderierbare Notizen, die nach Freigabe auf der Pinnwand und optional im OBS-Overlay erscheinen.
 
 ---
